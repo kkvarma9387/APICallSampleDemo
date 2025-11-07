@@ -34,10 +34,16 @@ class UserListViewModel @Inject constructor(
                 Result.failure(t)
             }
 
-            result.fold(
-                onSuccess = { users -> _state.value = UserListState.Success(users) },
-                onFailure = { throwable -> _state.value = UserListState.Error(throwable.message ?: "Unknown error") }
-            )
+          
+            
+        if (result.isSuccess) {
+            val users = result.getOrNull() ?: emptyList()
+            _state.value = UserListState.Success(users)
+        } else {
+            val error = result.exceptionOrNull()?.message ?: "Unknown error"
+            _state.value = UserListState.Error(error)
+        }
         }
     }
+
 }
